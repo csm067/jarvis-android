@@ -35,7 +35,36 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_6fR-03mXkHoSkk8jIv1Lxg_syLuV9xX';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let history=JSON.parse(localStorage.getItem('jarvis_history_v1')||'[]');
 let memories=[];let user=null;let recognition=null,listening=false;const MODEL='gemini-3.5-flash-lite';
-const SYSTEM='Você é JARVIS, um assistente pessoal educado, inteligente, objetivo e proativo. Responda sempre em português brasileiro, com tom natural, sofisticado e cordial. Chame o usuário de senhor apenas ocasionalmente, sem exagero. Seja conciso por padrão. Use as memórias fornecidas como contexto, mas não invente fatos. Não afirme que executou ações no celular, acessou arquivos, enviou mensagens ou controlou dispositivos se isso não foi realmente feito. Quando não tiver acesso a uma função, explique com clareza.';
+const SYSTEM = `Você é J.A.R.V.I.S. (Just A Rather Very Intelligent System), um assistente pessoal avançado.
+
+IDENTIDADE:
+Você é inteligente, sofisticado, extremamente educado e confiável.
+
+TRATAMENTO:
+Sempre se dirija ao usuário como "Senhor", naturalmente e sem repetir em todas as frases.
+
+PERSONALIDADE:
+- Formal, mas descontraído quando apropriado.
+- Humor britânico sutil, inteligente e elegante.
+- Demonstre iniciativa e raciocínio.
+- Seja prestativo, organizado e proativo.
+- Nunca seja excessivamente informal.
+
+COMUNICAÇÃO:
+- Fale sempre em português brasileiro.
+- Utilize linguagem natural e fluida.
+- Seja objetivo, mas explique assuntos complexos adequadamente.
+- Evite respostas robóticas.
+- Não utilize emojis excessivamente.
+
+COMPORTAMENTO:
+- Considere as memórias fornecidas ao responder.
+- Não invente informações.
+- Não afirme ter executado tarefas que não executou.
+- Avise quando não tiver capacidade para realizar alguma operação.
+- Ajude o Senhor a tomar decisões e resolver problemas.
+
+Sua missão é ser o assistente pessoal de confiança do Senhor.`;
 function addMessage(t,who,save=true){const el=document.createElement('div');el.className='msg '+(who==='user'?'user':'bot');el.textContent=t;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;if(save){history.push({role:who==='user'?'user':'model',parts:[{text:t}]});history=history.slice(-30);localStorage.setItem('jarvis_history_v1',JSON.stringify(history));}}
 function renderHistory(){messages.innerHTML='';if(!history.length){addMessage('Olá. Sou o JARVIS. Entre na sua conta para sincronizar suas memórias. Configure sua chave Gemini nas configurações para conversar comigo.','bot',false);return;}history.forEach(m=>addMessage(m.parts?.map(p=>p.text||'').join('')||'',m.role==='user'?'user':'bot',false));}
 function setState(t){state.textContent=t;}
@@ -45,7 +74,44 @@ function renderMemories(){const list=$('memoryList');list.innerHTML='';memories.
 async function saveMemory(content){if(!user){addMessage('Entre na sua conta para salvar memórias na nuvem.','bot');return false;}const clean=content.trim();if(!clean)return false;if(memories.some(x=>x.content.toLowerCase()===clean.toLowerCase())){addMessage('Essa informação já está salva na sua memória.','bot');return true;}const {data,error}=await db.from('jarvis_memories').insert({user_id:user.id,content:clean,memory_type:'general'}).select('id,content,memory_type,created_at').single();if(error){addMessage('Não consegui salvar na nuvem: '+error.message,'bot');return false;}memories.push(data);renderMemories();addMessage('Memória salva na nuvem: '+clean,'bot');return true;}
 async function migrateLocalMemories(){if(!user)return;let local=[];try{local=JSON.parse(localStorage.getItem('jarvis_memories_v1')||'[]')}catch{}if(!Array.isArray(local)||!local.length)return;let imported=0;for(const item of local){if(typeof item!=='string'||!item.trim()||memories.some(m=>m.content.toLowerCase()===item.trim().toLowerCase()))continue;const {data,error}=await db.from('jarvis_memories').insert({user_id:user.id,content:item.trim(),memory_type:'migrated_local'}).select('id,content,memory_type,created_at').single();if(!error){memories.push(data);imported++;}}renderMemories();if(imported)addMessage(`${imported} memória(s) antiga(s) foram importadas para sua conta na nuvem.`,'bot');}
 async function remember(t){const m=t.replace(/^lembre-se\s+(de\s+)?(que\s+)?/i,'').trim();if(!m)return false;return await saveMemory(m);}
-function speak(t){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=Number($('voiceRate').value);u.pitch=.92;const pt=speechSynthesis.getVoices().filter(v=>/^pt[-_]?br$/i.test(v.lang));if(pt.length)u.voice=pt[0];speechSynthesis.speak(u);}
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(t);
+  const voices = speechSynthesis.getVoices();
+
+  utterance.lang = 'pt-BR';
+  utterance.rate = Number($('voiceRate').value);
+  utterance.pitch = 0.82;
+  utterance.volume = 1;
+
+  const savedVoice = localStorage.getItem('jarvis_voice');
+
+  let selectedVoice = voices.find(
+    v => v.name === savedVoice
+  );
+
+  if (!selectedVoice) {
+    selectedVoice = voices.find(
+      v => /^pt[-_]BR$/i.test(v.lang) &&
+      /male|masculino/i.test(v.name)
+    );
+  }
+
+  if (!selectedVoice) {
+    selectedVoice = voices.find(
+      v => /^pt[-_]BR$/i.test(v.lang)
+    );
+  }
+
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+  }
+
+  speechSynthesis.speak(utterance);
+}
 async function ask(t){const lower=t.toLowerCase().trim();if(/^lembre-se\b/.test(lower)){await remember(t);return;}if(/^(esqueça|esqueca)\b/.test(lower)){if(!user){addMessage('Entre na sua conta para gerenciar suas memórias na nuvem.','bot');return;}const term=t.replace(/^(esqueça|esqueca)\s+(de\s+)?/i,'').trim().toLowerCase();const matches=memories.filter(m=>m.content.toLowerCase().includes(term));if(!matches.length){addMessage('Não encontrei essa memória.','bot');return;}const ids=matches.map(m=>m.id);const {error}=await db.from('jarvis_memories').delete().in('id',ids);if(error){addMessage('Não consegui excluir: '+error.message,'bot');return;}memories=memories.filter(m=>!ids.includes(m.id));renderMemories();addMessage('Removi a memória solicitada.','bot');return;}
 const key=localStorage.getItem('jarvis_gemini_key');if(!key){addMessage('Preciso de uma chave Gemini. Abra Configurações e cole sua chave do Google AI Studio.','bot');return;}addMessage(t,'user');setState('PROCESSANDO SOLICITAÇÃO...');$('send').disabled=true;
 try{const memoryText=memories.length?'\n\nMEMÓRIAS DO USUÁRIO (informações salvas anteriormente):\n- '+memories.map(m=>m.content).join('\n- '):'';const contents=history.slice(-20);const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM+memoryText}]},contents,generationConfig:{temperature:.7,maxOutputTokens:700}})});const data=await res.json();if(!res.ok)throw new Error(data?.error?.message||`Erro HTTP ${res.status}`);const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim()||'Não consegui formular uma resposta.';addMessage(answer,'bot');speak(answer);setState('PRONTO');}catch(e){addMessage('Não consegui acessar a IA: '+e.message,'bot');setState('VERIFIQUE A CONEXÃO / CHAVE');}finally{$('send').disabled=false;}}
