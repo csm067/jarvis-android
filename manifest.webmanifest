@@ -1,0 +1,9 @@
+{
+  "name": "JARVIS — Assistente pessoal",
+  "short_name": "JARVIS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050b14",
+  "theme_color": "#07111f",
+  "description": "Assistente pessoal de IA com voz para Android."
+}

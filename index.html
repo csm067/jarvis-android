@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>J.A.R.V.I.S. — Assistente pessoal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1726;--line:#16344a;--cyan:#59d9ff;--muted:#91a9bb;--white:#eaf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#102d45 0,#07111f 43%,#03070d 100%);color:var(--white);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+main{max-width:650px;margin:auto;padding:env(safe-area-inset-top) 18px calc(20px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:28px 0 14px} .eyebrow{letter-spacing:.28em;color:var(--cyan);font-size:10px}
+h1{font-size:27px;letter-spacing:.18em;margin:7px 0 3px;font-weight:500}.sub{font-size:12px;color:var(--muted)}
+.core{width:190px;height:190px;border:1px solid #2c718e;border-radius:50%;margin:22px auto 18px;display:grid;place-items:center;position:relative;box-shadow:0 0 35px #0a9ac533,inset 0 0 30px #0a9ac522}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #23708c88;border-radius:50%;inset:12px}.core:after{inset:27px;border-style:dashed;animation:spin 28s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#b6f4ff,#2ba5d1 25%,#075078 58%,#061522 75%);box-shadow:0 0 30px #31caff88,0 0 70px #138ac855}
+.state{text-align:center;color:var(--cyan);font-size:12px;letter-spacing:.12em;min-height:20px}
+.panel{background:#091522dd;border:1px solid var(--line);border-radius:17px;padding:15px;margin:16px 0;box-shadow:0 12px 35px #0004}
+.messages{height:31vh;min-height:190px;max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:11px 13px;border-radius:13px;line-height:1.45;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#10283a;border:1px solid #1b4c65;align-self:flex-start;max-width:92%}
+.user{background:#123c52;border:1px solid #23708e;align-self:flex-end;max-width:92%}
+.controls{display:flex;gap:9px}.controls input{min-width:0;flex:1}
+input{background:#06101b;color:var(--white);border:1px solid #21455d;border-radius:12px;padding:13px;font:inherit}
+button{border:1px solid #26708d;background:#0c3045;color:var(--white);border-radius:12px;padding:12px 15px;font:inherit}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(135deg,#126184,#0b344e);border-color:#54c9ef}
+.microw{display:flex;justify-content:center;margin:14px 0 6px}.mic{width:76px;height:76px;border-radius:50%;font-size:27px;border:1px solid #66dfff;background:radial-gradient(circle,#155574,#092238);box-shadow:0 0 24px #1eb9ed55}
+.mic.listening{background:#682b35;border-color:#ff8d9b;box-shadow:0 0 25px #f44a5a77}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.settings summary{color:var(--cyan);cursor:pointer}.settings label{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}.settings input{width:100%}
+.row{display:flex;gap:8px;align-items:center}.row button{white-space:nowrap}.foot{text-align:center;color:#6f899b;font-size:10px;padding:14px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">PERSONAL ARTIFICIAL INTELLIGENCE</div><h1>J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div></header>
+<div class="core"><div class="orb"></div></div>
+<div class="state" id="state">SISTEMA EM ESPERA</div>
+<section class="panel">
+  <div class="messages" id="messages" aria-live="polite">
+    <div class="msg bot">Olá. Sou o JARVIS. Configure sua chave de IA nas opções e toque no microfone para conversar comigo.</div>
+  </div>
+</section>
+<div class="microw"><button class="mic" id="mic" aria-label="Falar">🎙</button></div>
+<div class="small" style="text-align:center;margin-bottom:14px">Toque no microfone, fale e aguarde. Ou digite abaixo.</div>
+<div class="controls"><input id="prompt" placeholder="Diga ou escreva um comando..." autocomplete="off"><button class="primary" id="send">Enviar</button></div>
+<section class="panel settings">
+<details>
+<summary>⚙ Configurações do sistema</summary>
+<label for="apiKey">Chave da API Gemini (fica salva apenas neste navegador)</label>
+<input id="apiKey" type="password" placeholder="Cole sua chave aqui">
+<div class="row" style="margin-top:9px"><button id="saveKey">Salvar chave</button><button id="forgetKey">Apagar chave</button></div>
+<label for="voiceRate">Velocidade da voz</label>
+<input id="voiceRate" type="range" min=".8" max="1.15" step=".05" value="1">
+<p class="small">A voz é fornecida pelo mecanismo de fala do Android/Chrome. A disponibilidade de vozes masculinas naturais depende dos pacotes instalados no aparelho.</p>
+<p class="small">Modelo inicial: Gemini 3.5 Flash-Lite (a disponibilidade do nível gratuito depende da elegibilidade e das cotas da sua conta Google).</p>
+</details>
+</section>
+<div class="foot">JARVIS v1.0 · Protótipo pessoal · Não compartilhe sua chave de API</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const messages = $('messages');
+const state = $('state');
+const promptBox = $('prompt');
+let history = [];
+let recognition = null;
+let listening = false;
+const MODEL = 'gemini-3.5-flash-lite';
+const SYSTEM = 'Você é JARVIS, um assistente pessoal educado, inteligente, objetivo e proativo. Responda sempre em português brasileiro, com tom natural, sofisticado e cordial. Chame o usuário de senhor apenas ocasionalmente, sem exagero. Seja conciso por padrão. Não afirme que executou ações no celular, acessou arquivos, enviou mensagens ou controlou dispositivos se isso não foi realmente feito. Quando não tiver acesso a uma função, explique com clareza.';
+
+function addMessage(text, who){
+  const el=document.createElement('div'); el.className='msg '+(who==='user'?'user':'bot'); el.textContent=text;
+  messages.appendChild(el); messages.scrollTop=messages.scrollHeight;
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang='pt-BR'; u.rate=Number($('voiceRate').value); u.pitch=.92;
+  const voices=speechSynthesis.getVoices();
+  const pt=voices.filter(v=>/^pt[-_]?br$/i.test(v.lang));
+  if(pt.length) u.voice=pt[0];
+  speechSynthesis.speak(u);
+}
+function setState(t){state.textContent=t;}
+async function ask(text){
+  const key=localStorage.getItem('jarvis_gemini_key');
+  if(!key){addMessage('Preciso de uma chave Gemini para ativar minha inteligência. Abra Configurações do sistema e cole sua chave gratuita do Google AI Studio.','bot');return;}
+  addMessage(text,'user'); history.push({role:'user',parts:[{text}]});
+  setState('PROCESSANDO SOLICITAÇÃO...');
+  $('send').disabled=true;
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYSTEM}]},contents:history,generationConfig:{temperature:.7,maxOutputTokens:700}})
+    });
+    const data=await res.json();
+    if(!res.ok) throw new Error(data?.error?.message || `Erro HTTP ${res.status}`);
+    const answer=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim() || 'Não consegui formular uma resposta.';
+    history.push({role:'model',parts:[{text:answer}]});
+    if(history.length>16) history=history.slice(-16);
+    addMessage(answer,'bot'); speak(answer); setState('PRONTO');
+  }catch(e){
+    history.pop(); addMessage('Não consegui acessar a IA: '+e.message,'bot'); setState('VERIFIQUE A CONEXÃO / CHAVE');
+  }finally{$('send').disabled=false;}
+}
+$('send').addEventListener('click',()=>{const t=promptBox.value.trim();if(!t)return;promptBox.value='';ask(t);});
+promptBox.addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
+$('saveKey').onclick=()=>{const k=$('apiKey').value.trim();if(k){localStorage.setItem('jarvis_gemini_key',k);$('apiKey').value='';addMessage('Chave salva neste navegador.','bot');}};
+$('forgetKey').onclick=()=>{localStorage.removeItem('jarvis_gemini_key');$('apiKey').value='';addMessage('Chave apagada deste navegador.','bot');};
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+  recognition=new SpeechRecognition(); recognition.lang='pt-BR'; recognition.interimResults=false; recognition.maxAlternatives=1;
+  recognition.onstart=()=>{listening=true;$('mic').classList.add('listening');setState('OUVINDO...');};
+  recognition.onresult=e=>{const t=e.results[0][0].transcript;promptBox.value=t;};
+  recognition.onerror=e=>{setState('ERRO NO MICROFONE: '+e.error.toUpperCase());};
+  recognition.onend=()=>{listening=false;$('mic').classList.remove('listening');if(promptBox.value.trim()){$('send').click();}else setState('SISTEMA EM ESPERA');};
+}else{$('mic').disabled=true;$('mic').textContent='×';setState('RECONHECIMENTO DE VOZ NÃO SUPORTADO NESTE NAVEGADOR');}
+$('mic').onclick=()=>{if(!recognition)return;if(listening){recognition.stop();return;}speechSynthesis?.cancel();promptBox.value='';recognition.start();};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
