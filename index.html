@@ -21,23 +21,12 @@
   <div class="row" style="margin-top:10px"><button id="loginBtn" class="primary">Entrar</button><button id="logoutBtn" hidden>Sair</button></div>
   <p class="small">Cadastro público desativado. Entre com o usuário que você criou no Supabase. Suas memórias são privadas e sincronizadas na nuvem.</p>
 </section>
-<section class="panel" id="authPanel">
-  <div style="font-weight:600;color:var(--cyan);margin-bottom:8px">☁ Memória na nuvem — acesso privado</div>
-  <div id="authStatus" class="small">Verificando sessão...</div>
-  <label for="authEmail" class="small" style="display:block;margin:10px 0 5px">E-mail</label>
-  <input id="authEmail" type="email" autocomplete="username" placeholder="seu@email.com" style="width:100%">
-  <label for="authPassword" class="small" style="display:block;margin:10px 0 5px">Senha</label>
-  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Sua senha" style="width:100%">
-  <div class="row" style="margin-top:10px"><button id="loginBtn" class="primary">Entrar</button><button id="logoutBtn" hidden>Sair</button></div>
-  <p class="small">Cadastro público desativado. Entre com o usuário que você criou no Supabase. Suas memórias são privadas e sincronizadas na nuvem.</p>
-</section>
 <section class="panel settings"><details><summary>⚙ Configurações do sistema</summary>
 <label for="apiKey">Chave da API Gemini (fica salva apenas neste navegador)</label><input id="apiKey" type="password" placeholder="Cole sua chave aqui"><div class="row" style="margin-top:9px"><button id="saveKey">Salvar chave</button><button id="forgetKey">Apagar chave</button></div>
 <label for="voiceRate">Velocidade da voz</label><input id="voiceRate" type="range" min=".8" max="1.15" step=".05" value="1">
 <label for="memoryInput">Memória na nuvem — informação para o JARVIS lembrar</label><textarea id="memoryInput" placeholder="Ex.: Meu objetivo é me mudar para a Espanha."></textarea><div class="row" style="margin-top:8px"><button id="saveMemory" class="primary">Salvar memória</button><button id="clearHistory">Limpar conversas</button></div><div id="memoryList"></div><p class="small">As memórias são sincronizadas na nuvem na sua conta. O histórico de conversa continua local neste aparelho. Não salve senhas, documentos ou dados bancários. Para pedir por voz ou texto, diga: “Lembre-se de que...”</p>
 <p class="small">A voz é fornecida pelo mecanismo de fala do Android/Chrome. A disponibilidade de vozes depende dos pacotes instalados no aparelho.</p><p class="small">Modelo inicial: Gemini 3.5 Flash-Lite (a disponibilidade do nível gratuito depende da elegibilidade e das cotas da sua conta Google).</p></details></section>
-<div class="foot">JARVIS v1.2 · Memória privada na nuvem · Não compartilhe suas chaves</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div class="foot">JARVIS v1.2.1 · Memória privada na nuvem · Não compartilhe suas chaves</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id),messages=$('messages'),state=$('state'),promptBox=$('prompt');
