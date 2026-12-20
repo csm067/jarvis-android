@@ -23,7 +23,8 @@
 </section>
 <section class="panel settings"><details><summary>⚙ Configurações do sistema</summary>
 <label for="apiKey">Chave da API Gemini (fica salva apenas neste navegador)</label><input id="apiKey" type="password" placeholder="Cole sua chave aqui"><div class="row" style="margin-top:9px"><button id="saveKey">Salvar chave</button><button id="forgetKey">Apagar chave</button></div>
-<label for="voiceRate">Velocidade da voz</label><input id="voiceRate" type="range" min=".8" max="1.15" step=".05" value="1">
+<label for="voiceRate">Velocidade da voz</label>
+<input id="voiceRate" type="range" min=".8" max="1.15" step=".05" value="1">
 <label for="memoryInput">Memória na nuvem — informação para o JARVIS lembrar</label><textarea id="memoryInput" placeholder="Ex.: Meu objetivo é me mudar para a Espanha."></textarea><div class="row" style="margin-top:8px"><button id="saveMemory" class="primary">Salvar memória</button><button id="clearHistory">Limpar conversas</button></div><div id="memoryList"></div><p class="small">As memórias são sincronizadas na nuvem na sua conta. O histórico de conversa continua local neste aparelho. Não salve senhas, documentos ou dados bancários. Para pedir por voz ou texto, diga: “Lembre-se de que...”</p>
 <p class="small">A voz é fornecida pelo mecanismo de fala do Android/Chrome. A disponibilidade de vozes depende dos pacotes instalados no aparelho.</p><p class="small">Modelo inicial: Gemini 3.5 Flash-Lite (a disponibilidade do nível gratuito depende da elegibilidade e das cotas da sua conta Google).</p></details></section>
 <div class="foot">JARVIS v1.2.1 · Memória privada na nuvem · Não compartilhe suas chaves</div></main>
@@ -82,32 +83,18 @@ function speak(t) {
   const utterance = new SpeechSynthesisUtterance(t);
   const voices = speechSynthesis.getVoices();
 
+  const selectedName = $('voiceSelect').value;
+
   utterance.lang = 'pt-BR';
   utterance.rate = Number($('voiceRate').value);
-  utterance.pitch = 0.82;
+  utterance.pitch = Number($('voicePitch').value);
   utterance.volume = 1;
 
-  const savedVoice = localStorage.getItem('jarvis_voice');
-
-  let selectedVoice = voices.find(
-    v => v.name === savedVoice
-  );
-
-  if (!selectedVoice) {
-    selectedVoice = voices.find(
-      v => /^pt[-_]BR$/i.test(v.lang) &&
-      /male|masculino/i.test(v.name)
-    );
-  }
-
-  if (!selectedVoice) {
-    selectedVoice = voices.find(
-      v => /^pt[-_]BR$/i.test(v.lang)
-    );
-  }
+  const selectedVoice = voices.find(v => v.name === selectedName);
 
   if (selectedVoice) {
     utterance.voice = selectedVoice;
+    utterance.lang = selectedVoice.lang;
   }
 
   speechSynthesis.speak(utterance);
@@ -130,9 +117,45 @@ function listJarvisVoices() {
   );
 }
 
-if ('speechSynthesis' in window) {
-  speechSynthesis.onvoiceschanged = listJarvisVoices;
-  listJarvisVoices();
+function loadJarvisVoices() {
+  const select = $('voiceSelect');
+  const voices = speechSynthesis.getVoices();
+
+  select.innerHTML = '';
+
+  voices.forEach(voice => {
+    const option = document.createElement('option');
+    option.value = voice.name;
+    option.textContent = `${voice.name} (${voice.lang})`;
+    select.appendChild(option);
+  });
+
+  const savedVoice = localStorage.getItem('jarvis_voice');
+
+  if (savedVoice && voices.some(v => v.name === savedVoice)) {
+    select.value = savedVoice;
+  } else {
+    const brazilianVoice = voices.find(v =>
+      /^pt[-_]BR$/i.test(v.lang)
+    );
+
+    if (brazilianVoice) select.value = brazilianVoice.name;
+  }
+}
+
+speechSynthesis.onvoiceschanged = loadJarvisVoices;
+
+$('refreshVoices').onclick = () => {
+  loadJarvisVoices();
+};
+
+$('voiceSelect').onchange = () => {
+  localStorage.setItem('jarvis_voice', $('voiceSelect').value);
+};
+
+$('testVoice').onclick = () => {
+  speak('Boa noite, Senhor. Sistemas operacionais. Estou à sua disposição.');
+};
 }
 renderHistory();setAuthUI();db.auth.getSession().then(async({data,error})=>{if(error){$('authStatus').textContent='Não foi possível verificar a sessão.';return;}user=data.session?.user||null;setAuthUI();if(user){try{await loadMemories();addMessage('Sessão recuperada. Memória na nuvem pronta.','bot',false);}catch(e){addMessage('Erro ao carregar memória: '+e.message,'bot',false);}}});db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setAuthUI();if(!user){memories=[];renderMemories();}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
