@@ -132,7 +132,12 @@ function listJarvisVoices() {
 
 function loadJarvisVoices() {
   const select = $('voiceSelect');
-  const voices = speechSynthesis.getVoices();
+  const voices = window.speechSynthesis.getVoices();
+
+  if (!voices.length) {
+    select.innerHTML = '<option value="">Aguardando vozes do Android...</option>';
+    return;
+  }
 
   select.innerHTML = '';
 
@@ -145,6 +150,35 @@ function loadJarvisVoices() {
 
   const savedVoice = localStorage.getItem('jarvis_voice');
 
+  if (savedVoice && voices.some(v => v.name === savedVoice)) {
+    select.value = savedVoice;
+  } else {
+    const preferred = voices.find(v =>
+      /^pt[-_]BR$/i.test(v.lang)
+    );
+
+    if (preferred) select.value = preferred.name;
+  }
+}
+
+function initializeJarvisVoices() {
+  loadJarvisVoices();
+
+  speechSynthesis.onvoiceschanged = loadJarvisVoices;
+
+  let attempts = 0;
+
+  const voiceTimer = setInterval(() => {
+    loadJarvisVoices();
+    attempts++;
+
+    if (speechSynthesis.getVoices().length || attempts >= 15) {
+      clearInterval(voiceTimer);
+    }
+  }, 1000);
+}
+
+initializeJarvisVoices();
   if (savedVoice && voices.some(v => v.name === savedVoice)) {
     select.value = savedVoice;
   } else {
