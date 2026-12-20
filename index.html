@@ -23,8 +23,21 @@
 </section>
 <section class="panel settings"><details><summary>⚙ Configurações do sistema</summary>
 <label for="apiKey">Chave da API Gemini (fica salva apenas neste navegador)</label><input id="apiKey" type="password" placeholder="Cole sua chave aqui"><div class="row" style="margin-top:9px"><button id="saveKey">Salvar chave</button><button id="forgetKey">Apagar chave</button></div>
+<label for="voiceSelect">Voz do JARVIS</label>
+<select id="voiceSelect" style="width:100%;background:#06101b;color:#eaf7ff;border:1px solid #21455d;border-radius:12px;padding:13px">
+  <option value="">Carregando vozes...</option>
+</select>
+
+<div class="row" style="margin-top:9px">
+  <button id="refreshVoices">Atualizar vozes</button>
+  <button id="testVoice" class="primary">Testar voz</button>
+</div>
+
 <label for="voiceRate">Velocidade da voz</label>
-<input id="voiceRate" type="range" min=".8" max="1.15" step=".05" value="1">
+<input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value=".9">
+
+<label for="voicePitch">Gravidade da voz</label>
+<input id="voicePitch" type="range" min=".65" max="1.2" step=".05" value=".82">
 <label for="memoryInput">Memória na nuvem — informação para o JARVIS lembrar</label><textarea id="memoryInput" placeholder="Ex.: Meu objetivo é me mudar para a Espanha."></textarea><div class="row" style="margin-top:8px"><button id="saveMemory" class="primary">Salvar memória</button><button id="clearHistory">Limpar conversas</button></div><div id="memoryList"></div><p class="small">As memórias são sincronizadas na nuvem na sua conta. O histórico de conversa continua local neste aparelho. Não salve senhas, documentos ou dados bancários. Para pedir por voz ou texto, diga: “Lembre-se de que...”</p>
 <p class="small">A voz é fornecida pelo mecanismo de fala do Android/Chrome. A disponibilidade de vozes depende dos pacotes instalados no aparelho.</p><p class="small">Modelo inicial: Gemini 3.5 Flash-Lite (a disponibilidade do nível gratuito depende da elegibilidade e das cotas da sua conta Google).</p></details></section>
 <div class="foot">JARVIS v1.2.1 · Memória privada na nuvem · Não compartilhe suas chaves</div></main>
