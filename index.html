@@ -118,7 +118,22 @@ try{const memoryText=memories.length?'\n\nMEMÓRIAS DO USUÁRIO (informações s
 $('loginBtn').onclick=async()=>{const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){addMessage('Informe seu e-mail e senha.','bot');return;}$('loginBtn').disabled=true;const {data,error}=await db.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error){addMessage('Não consegui entrar: '+error.message,'bot');return;}user=data.user;setAuthUI();try{await loadMemories();addMessage('Login realizado. Sua memória na nuvem está sincronizada.','bot');}catch(e){addMessage('Entrei, mas não consegui carregar as memórias: '+e.message,'bot');}};
 $('logoutBtn').onclick=async()=>{const {error}=await db.auth.signOut();if(error){addMessage('Erro ao sair: '+error.message,'bot');return;}user=null;memories=[];renderMemories();setAuthUI();addMessage('Você saiu da sua conta.','bot');};
 $('send').onclick=()=>{const t=promptBox.value.trim();if(!t)return;promptBox.value='';ask(t);};promptBox.onkeydown=e=>{if(e.key==='Enter')$('send').click();};$('saveKey').onclick=()=>{const k=$('apiKey').value.trim();if(k){localStorage.setItem('jarvis_gemini_key',k);$('apiKey').value='';addMessage('Chave salva neste navegador.','bot');}};$('forgetKey').onclick=()=>{localStorage.removeItem('jarvis_gemini_key');$('apiKey').value='';addMessage('Chave apagada deste navegador.','bot');};$('saveMemory').onclick=async()=>{const v=$('memoryInput').value.trim();if(v&&await saveMemory(v))$('memoryInput').value='';};$('clearHistory').onclick=()=>{history=[];localStorage.removeItem('jarvis_history_v1');renderHistory();addMessage('Histórico de conversas apagado.','bot');};
-if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='pt-BR';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>{listening=true;$('mic').classList.add('listening');setState('OUVINDO...');};recognition.onresult=e=>{promptBox.value=e.results[0][0].transcript;};recognition.onerror=e=>setState('ERRO NO MICROFONE: '+e.error.toUpperCase());recognition.onend=()=>{listening=false;$('mic').classList.remove('listening');if(promptBox.value.trim())$('send').click();else setState('SISTEMA EM ESPERA');};}else{$('mic').disabled=true;$('mic').textContent='×';setState('RECONHECIMENTO DE VOZ NÃO SUPORTADO');}$('mic').onclick=()=>{if(!recognition)return;if(listening){recognition.stop();return;}if('speechSynthesis'in window)speechSynthesis.cancel();promptBox.value='';recognition.start();};
+function listJarvisVoices() {
+  const voices = speechSynthesis.getVoices();
+
+  console.log(
+    voices.map((v, i) => ({
+      id: i,
+      nome: v.name,
+      idioma: v.lang
+    }))
+  );
+}
+
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = listJarvisVoices;
+  listJarvisVoices();
+}
 renderHistory();setAuthUI();db.auth.getSession().then(async({data,error})=>{if(error){$('authStatus').textContent='Não foi possível verificar a sessão.';return;}user=data.session?.user||null;setAuthUI();if(user){try{await loadMemories();addMessage('Sessão recuperada. Memória na nuvem pronta.','bot',false);}catch(e){addMessage('Erro ao carregar memória: '+e.message,'bot',false);}}});db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;setAuthUI();if(!user){memories=[];renderMemories();}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
